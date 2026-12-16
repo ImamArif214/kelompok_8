@@ -1,6 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
+const ValidasiProduk = require('../middleware/ValidasiProduk');
+const auth = require('../middleware/auth');
 
 // GET semua data barang
 router.get('/', (req, res) => {
@@ -98,7 +100,7 @@ router.put('/:id', (req, res) => {
 });
 
 // POST menambahkan data barang
-router.post('/', (req, res) => {
+router.post('/', ValidasiProduk, (req, res) => {
     const {
         id_kategori,
         kode_barang,
@@ -140,7 +142,7 @@ router.post('/', (req, res) => {
 });
 
 // DELETE menghapus data barang
-router.delete('/:id', (req, res) => {
+router.delete('/:id', auth, (req, res) => {
     const idBarang = req.params.id;
 
     db.query(
