@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const db = require('../models/db');
 const ValidasiProduk = require('../middleware/ValidasiProduk');
-const auth = require('../middleware/auth');
+const auth = require('../auth/authMiddleware');
+const cekRole = require('../auth/cekRole');
 
 // GET semua data barang
-router.get('/', (req, res) => {
+router.get('/', auth, (req, res) => {
     db.query('SELECT * FROM barang', (error, results) => {
         if (error) {
             console.error('Error mengambil data barang:', error);
@@ -19,7 +20,7 @@ router.get('/', (req, res) => {
 });
 
 // GET barang berdasarkan ID
-router.get('/:id', (req, res) => {
+router.get('/:id', auth, (req, res) => {
     const idBarang = req.params.id;
 
     db.query(
@@ -44,8 +45,7 @@ router.get('/:id', (req, res) => {
 
 
 // PUT mengubah data barang
-router.put('/:id', (req, res) => {
-    const idBarang = req.params.id;
+router.put('/:id', auth, cekRole('admin'), (req, res) => {    const idBarang = req.params.id;
 
     const {
         id_kategori,
@@ -100,7 +100,7 @@ router.put('/:id', (req, res) => {
 });
 
 // POST menambahkan data barang
-router.post('/', ValidasiProduk, (req, res) => {
+router.post('/', auth, cekRole('admin'), ValidasiProduk, (req, res) => {
     const {
         id_kategori,
         kode_barang,
@@ -142,7 +142,7 @@ router.post('/', ValidasiProduk, (req, res) => {
 });
 
 // DELETE menghapus data barang
-router.delete('/:id', auth, (req, res) => {
+router.delete('/:id', auth, cekRole('admin'), (req, res) => {
     const idBarang = req.params.id;
 
     db.query(
